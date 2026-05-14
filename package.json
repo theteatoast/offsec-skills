@@ -1,6 +1,6 @@
 {
   "name": "offsec-exploit-research",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "type": "commonjs",
   "description": "Elite adaptive whitebox exploit research skill for Claude Code and OpenCode. Classifies targets, loads domain-specific methodology, and hunts real vulnerabilities.",
   "keywords": [
