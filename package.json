@@ -1,0 +1,34 @@
+{
+  "name": "offsec-exploit-research",
+  "version": "1.0.0",
+  "description": "Elite adaptive whitebox exploit research skill for Claude Code and OpenCode. Classifies targets, loads domain-specific methodology, and hunts real vulnerabilities.",
+  "keywords": [
+    "claude-code",
+    "opencode",
+    "security",
+    "exploit-research",
+    "vulnerability",
+    "pentest",
+    "whitebox",
+    "offensive-security",
+    "skills",
+    "agent-skill",
+    "code-audit"
+  ],
+  "author": "offsec-skills",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/offsec-skills/exploit-research.git"
+  },
+  "bin": {
+    "offsec-exploit-research": "bin/install.js"
+  },
+  "files": [
+    "bin/",
+    "skill/"
+  ],
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}
