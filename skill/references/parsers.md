@@ -4,7 +4,7 @@
 
 
 > **CRITICAL MANDATE: ZERO AI SLOP**
-> Do not report generic SAST findings, theoretical missing checks, or low-impact issues (e.g., ReDoS without a trigger path, missing headers, theoretical CSRF). Only use this methodology to hunt for **1 solid, unconditionally exploitable, bug-bounty rewardable High/Critical vulnerability**.
+> Do not report generic SAST findings, theoretical missing checks, or low-impact issues (e.g., ReDoS, DoS, resource exhaustion, missing headers, theoretical CSRF). Denial of Service findings are categorically out of scope. Only use this methodology to hunt for **1 solid, unconditionally exploitable, bug-bounty rewardable High/Critical vulnerability**.
 
 ---
 
@@ -26,7 +26,6 @@ Parsers operate at the boundary between untrusted input and trusted internal sta
 **Parser bugs provide:**
 - Direct code execution (memory corruption in native parsers)
 - State confusion (logic bugs in managed-language parsers)
-- Denial of service (algorithmic complexity, infinite loops)
 
 ---
 
@@ -99,7 +98,6 @@ The most common source of parser vulnerabilities:
 
 - **Zip Slip**: Path traversal via `../` in archived filenames
 - Symlink extraction (symlink pointing outside extraction directory)
-- Compression bomb (small archive, huge decompressed output)
 - Overlapping file entries
 - Archive-in-archive (recursive extraction without depth limits)
 
@@ -137,7 +135,7 @@ When dynamic testing is possible:
 - Generate malformed inputs targeting length fields, nesting, encoding
 - Mutate valid inputs (bit flips, field truncation, field duplication)
 - Use grammar-based fuzzing for structured formats
-- Monitor for: crashes, hangs, excessive memory use, assertion failures
+- Monitor for: crashes, assertion failures, unexpected memory writes
 - Use sanitizers (ASan, MSan, UBSan) when available
 
 ---

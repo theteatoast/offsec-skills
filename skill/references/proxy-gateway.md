@@ -4,7 +4,7 @@
 
 
 > **CRITICAL MANDATE: ZERO AI SLOP**
-> Do not report generic SAST findings, theoretical missing checks, or low-impact issues (e.g., ReDoS without a trigger path, missing headers, theoretical CSRF). Only use this methodology to hunt for **1 solid, unconditionally exploitable, bug-bounty rewardable High/Critical vulnerability**.
+> Do not report generic SAST findings, theoretical missing checks, or low-impact issues (e.g., ReDoS, DoS, resource exhaustion, missing headers, theoretical CSRF). Denial of Service findings are categorically out of scope. Only use this methodology to hunt for **1 solid, unconditionally exploitable, bug-bounty rewardable High/Critical vulnerability**.
 
 ---
 
@@ -65,7 +65,6 @@ Or: Proxy doesn't normalize, backend does → bypass proxy ACLs
 - Route hijacking via header/path manipulation
 - Service name injection in routing decisions
 - Wildcard route matching abuse
-- Regular expression DoS (ReDoS) in route patterns
 
 ### 6. Cache Poisoning
 

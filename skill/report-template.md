@@ -142,9 +142,12 @@ Expected output:
 
 ## Validation Checklist
 
-- [ ] Full code path traced from attacker input to vulnerable sink
+- [ ] Attacker input comes from a genuinely untrusted, externally accessible source (not config/env/classpath/admin)
+- [ ] Full code path traced from that untrusted input to vulnerable sink
 - [ ] No hidden mitigations found that would block exploitation
 - [ ] Preconditions verified as realistic in default/standard deployment
+- [ ] Precondition Power Test passed: precondition does NOT already grant equal/greater access than the exploit
+- [ ] If target is a library: finding is exploitable through realistic caller usage, not hypothetical misuse
 - [ ] PoC is real, runnable exploit code (not theoretical steps)
 - [ ] Expected output documented at each step
 - [ ] At least one real-world attack scenario with concrete chain

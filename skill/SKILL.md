@@ -165,14 +165,25 @@ Generate ranked exploit hypotheses. Focus ONLY on High and Critical impact issue
 Hypothesis:
 ├── Vulnerability class (e.g., UAF, SSRF, auth bypass, injection)
 ├── Affected component / file / function
-├── Attack vector (how an attacker reaches it)
+├── Attack vector (how an EXTERNAL attacker reaches it)
+├── Entry point type (network request, user upload, public API, etc.)
 ├── Preconditions (what must be true)
+├── Precondition power test (see below)
 ├── Expected impact (what happens if exploited)
 ├── Confidence (high / medium / low)
 └── Priority score: impact × exploitability × confidence
 ```
 
-Rank by priority score. Investigate highest-priority hypotheses first.
+**Mandatory: Precondition Power Test.** For every hypothesis, answer this question: "Does the precondition already give the attacker equal or greater capability than the exploit itself?" If yes, the finding is circular and must be discarded immediately.
+
+Examples of circular findings to discard:
+- "Attacker who controls JVM system properties can overwrite files" → controlling system properties already implies code execution or OS-level access, which is more powerful than file overwrite.
+- "Attacker who can place a JAR on the classpath can inject config" → classpath control already implies arbitrary code execution.
+- "Attacker who controls environment variables can redirect output" → env var control in a container already implies container compromise.
+- "Attacker with admin API access can escalate privileges" → admin access is already the privilege.
+- "Attacker who can modify Kubernetes ConfigMaps can poison config" → K8s API write access is already a cluster compromise.
+
+Rank by priority score. Investigate highest-priority hypotheses first. Kill any hypothesis that fails the Precondition Power Test before spending tokens on deep tracing.
 
 ---
 
@@ -180,14 +191,16 @@ Rank by priority score. Investigate highest-priority hypotheses first.
 
 For each hypothesis, perform deep code analysis:
 
+- **Prove external reachability first**: Before tracing anything, verify that the entry point is reachable by an external attacker through a concrete, realistic vector (network request, user-uploaded file, public API call, user-facing form, etc.). If the entry point requires prior local access, system-level control, or an already-compromised component to reach, the finding is not externally exploitable. Discard it.
 - Trace control flow from entry point to vulnerable sink
 - Verify attacker-controlled data reaches the vulnerable operation
 - Check for intervening sanitization, validation, or guards
 - Understand memory lifetime, ownership, and synchronization (for native code)
 - Map privilege state at each point in the execution path
 - Identify all preconditions required for exploitation
+- **Verify the attacker input source is genuinely untrusted**: Distinguish between inputs that come from external/untrusted sources (HTTP requests, user uploads, network packets) and inputs that come from trusted/internal sources (config files, system properties, environment variables set by deployment, admin APIs). A "vulnerability" that requires poisoning a trusted input source is not a vulnerability in the target software; it is a vulnerability in the infrastructure, and the target is just a bystander.
 
-**Rule:** No shallow grep-based findings. Every finding requires a traced path from attacker input to exploitable behavior.
+**Rule:** No shallow grep-based findings. Every finding requires a traced path from **genuinely untrusted, externally-controlled** attacker input to exploitable behavior. "Config property X flows to dangerous sink Y" is not a finding unless an external attacker can control config property X without already having equivalent or greater access.
 
 ---
 
@@ -247,17 +260,32 @@ Document the full chain with each link's confidence level.
 
 Before reporting any finding, apply these brutal filters. Your goal is to find 1 solid, unconditionally exploitable bug. Discard anything else.
 
-1. **Reachability**: Can an attacker actually reach this code path in a default or standard deployment?
-2. **Controllability**: Does the attacker control the relevant input without needing a highly specific, non-default configuration?
-3. **Bypass feasibility**: Can existing mitigations be bypassed?
-4. **Realistic attacker model**: Is the required access level realistic? Discard if it requires "admin access to exploit admin features."
-5. **No Assumed Conditions**: Discard findings that require the victim to manually configure a vulnerable state, disable security features, or do something irrational.
-6. **Impact materiality**: Does successful exploitation cause real damage?
-7. **Anti-AI-Slop Check**: Would a typical automated scanner flag this? Is it a theoretical missing check or a low-impact ReDoS? If yes, discard immediately.
+**Tier 1 — Hard Kill Filters (any one = instant discard):**
 
-**Mandatory question:** "Can a real attacker weaponize this without relying on complex 'what if' assumptions or highly specific conditions?"
+1. **Precondition Power Test**: Does the attacker need a level of access that already gives them equal or greater capability than the exploit provides? If controlling the input requires system properties, env vars, classpath manipulation, admin API access, or filesystem write access, and the "exploit" result is file write, config change, or equivalent, the finding is circular. Discard.
+2. **Circular Threat Model**: Is the finding "if an attacker has already compromised X, they can use X to do Y"? If the precondition IS the compromise, there is no vulnerability. Discard.
+3. **Library vs. Application Confusion**: Is the target a library/SDK? If so, the finding must be exploitable through the library's intended public API as called by a realistic host application, not through hypothetical misuse. "A library does something dangerous when the caller passes dangerous input" is not a library vulnerability; it is the caller's responsibility. The library vulnerability is when the library does something dangerous with input that the caller reasonably believed was safe.
+4. **Trusted Input Reclassification**: Is the "attacker-controlled input" actually a trusted input source (config files, deployment-time env vars, build-time properties, admin-only settings)? These are not attacker-controlled in any realistic threat model. Discard findings that treat deployment configuration as attacker input.
+5. **Denial of Service Exclusion**: Is the finding a Denial of Service (DoS) variant? This includes ReDoS, algorithmic complexity attacks, resource exhaustion, compression bombs, nested query depth attacks, hash collision floods, XML bombs, or any finding whose primary impact is availability degradation rather than confidentiality or integrity compromise. DoS findings are categorically out of scope. Discard immediately.
 
-If the answer is no → discard the finding. Do not report theoretical-only issues.
+**Tier 2 — Standard Filters:**
+
+5. **Reachability**: Can an external attacker actually reach this code path in a default or standard deployment through a network request, user upload, public API, or other externally accessible vector?
+6. **Controllability**: Does the attacker control the relevant input through a genuinely untrusted channel without needing prior local access or system-level control?
+7. **Bypass feasibility**: Can existing mitigations be bypassed?
+8. **Realistic attacker model**: Is the required access level realistic for an external attacker? Discard if it requires local system access, admin privileges, or an already-compromised adjacent component.
+9. **No Assumed Conditions**: Discard findings that require the victim to manually configure a vulnerable state, disable security features, or do something irrational.
+10. **Impact materiality**: Does successful exploitation cause real damage?
+11. **Content control**: Does the attacker control enough of the payload content to achieve meaningful exploitation? A file write where the content is heavily constrained (sanitized, encoded, or limited to a narrow character set) and cannot form valid executable code, configuration, or commands is not a useful primitive.
+12. **Anti-AI-Slop Check**: Would a typical automated scanner flag this? Is it a theoretical missing check, a DoS variant, or a low-impact ReDoS? If yes, discard immediately.
+
+**Mandatory questions (answer ALL three before reporting):**
+
+1. "Can a **remote, unauthenticated** (or low-privileged) attacker trigger this without already having system-level access?"
+2. "Is the attacker's input genuinely untrusted, or am I treating config/deployment as attacker-controlled?"
+3. "Does the precondition for exploitation already give the attacker more power than the exploit itself?"
+
+If ANY answer is unfavorable → discard the finding. Do not report theoretical-only or assumed-access issues. If you cannot find a genuinely exploitable issue, report that the codebase is secure rather than inflating a non-finding.
 
 ---
 
@@ -275,21 +303,29 @@ The report must cover: summary, root cause analysis, exploit path with file/line
 
 ### A finding is VALID if:
 
-- [ ] Traced from attacker-controlled input to exploitable behavior
+- [ ] Attacker input comes from a genuinely untrusted, externally accessible source (network, user upload, public API)
+- [ ] Traced from that untrusted input to exploitable behavior with no gaps
 - [ ] Trust boundary violation is demonstrated
-- [ ] Exploit path is reproducible with NO "assumed" non-standard configurations
+- [ ] Exploit path is reproducible in a default/standard deployment with NO assumed non-standard configurations
+- [ ] Precondition Power Test passed (precondition does NOT already grant equal/greater access than the exploit)
 - [ ] Impact is high/critical (not informational noise)
-- [ ] Attacker model is realistic and conditions are minimal
+- [ ] Attacker model is realistic: remote or low-privileged attacker, no prior system access required
 
 ### A finding is INVALID if:
 
-- Unreachable code path
+- Unreachable code path from any external input
+- Requires the attacker to already have local system access, admin privileges, or control over deployment configuration
+- The precondition for exploitation already grants equal or greater capability than the exploit (circular finding)
+- Treats trusted input sources (config files, system properties, env vars, classpath, admin APIs) as attacker-controlled
+- Target is a library and the finding is only exploitable if the caller misuses the API in a way the library cannot prevent
 - Requires impossible attacker assumptions or highly specific/rare configurations
 - Requires too many conditions or "what ifs" to align perfectly
 - No demonstrated high/critical impact
-- Based solely on function name matching
-- Theoretical only with no supporting evidence
-- Is generic "AI slop" (e.g., ReDoS, missing bounds checks without a trigger path, hypothetical SSRF on internal dev tools)
+- Attacker controls the path/destination but not meaningful content (constrained writes with no useful primitive)
+- Based solely on function name matching or dangerous-looking code patterns without a proven external trigger
+- Theoretical only with no supporting evidence from actual code tracing
+- Is generic "AI slop" (e.g., ReDoS, DoS, resource exhaustion, missing bounds checks without a trigger path, hypothetical SSRF on internal dev tools, config-as-attacker-input)
+- Is a Denial of Service finding of any kind (ReDoS, algorithmic complexity, compression bombs, hash floods, resource exhaustion, nested query depth, XML bombs, or any availability-only impact)
 
 ---
 

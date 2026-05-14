@@ -4,7 +4,7 @@
 
 
 > **CRITICAL MANDATE: ZERO AI SLOP**
-> Do not report generic SAST findings, theoretical missing checks, or low-impact issues (e.g., ReDoS without a trigger path, missing headers, theoretical CSRF). Only use this methodology to hunt for **1 solid, unconditionally exploitable, bug-bounty rewardable High/Critical vulnerability**.
+> Do not report generic SAST findings, theoretical missing checks, or low-impact issues (e.g., ReDoS, DoS, resource exhaustion, missing headers, theoretical CSRF). Denial of Service findings are categorically out of scope. Only use this methodology to hunt for **1 solid, unconditionally exploitable, bug-bounty rewardable High/Critical vulnerability**.
 
 ---
 
@@ -198,6 +198,6 @@ See `references/dotnet.md` for detailed coverage.
 
 ## API-Specific Checks
 
-- **GraphQL:** Introspection enabled, nested query DoS, missing field-level authorization, batch query abuse
+- **GraphQL:** Introspection enabled, missing field-level authorization, batch query abuse
 - **gRPC:** Missing interceptor auth, reflection enabled, message size limits
 - **WebSocket:** Missing origin validation, message injection, auth token in URL
