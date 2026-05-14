@@ -191,18 +191,36 @@ For each hypothesis, perform deep code analysis:
 
 ---
 
-### Step 7 - Code-Level Verification & PoC Generation
+### Step 7 - Code-Level Verification & Exploit-Grade PoC Generation
 
-**Do NOT build, compile, or run the project.** Do not use terminal commands to execute the codebase, run test suites, or dynamically validate. This wastes tokens and time. The user will handle manual verification.
+**Do NOT build, compile, or run the project yourself.** Do not use terminal commands to execute the codebase, run test suites, or dynamically validate. The user will handle execution.
 
-Instead, verify exploitability purely from deep code reading:
+**However, the PoC you produce must be a real, runnable exploit.** The user must be able to copy-paste your instructions, run them, and see the vulnerability trigger on the first attempt. No theoretical steps. No pseudocode. No "the attacker would then..." hand-waving.
+
+Perform the following:
 
 - **Trace the full path**: Walk from attacker-controlled input → through every function call, transformation, and validation check → to the vulnerable sink. Cite exact file paths and line numbers at each step.
 - **Confirm no hidden mitigations**: Explicitly verify there are no sanitization functions, access checks, type validations, or framework-level protections that would block the exploit path.
 - **Verify preconditions are realistic**: Ensure the vulnerability is reachable in a standard/default deployment, not dependent on obscure configurations or irrational user actions.
-- **Generate PoC instructions**: Write highly detailed, step-by-step Proof of Concept instructions that the user can manually execute to reproduce and verify the exploit.
 - **Bug bounty bar**: The finding must be impactful enough to warrant a critical/high severity payout. If it isn't, discard it.
 - **Confidence standard**: Your static code trace must be thorough enough that the PoC will work on first attempt when the user runs it.
+
+**Generate an exploit-grade PoC** that includes ALL of the following:
+
+1. **Environment setup**: Exact commands to clone, build, and run the vulnerable target. Include build tool commands (`gradle`, `mvn`, `npm`, `cargo`, `make`, etc.), dependency installation, and any configuration needed to reach the vulnerable state. If the target requires a specific runtime setup (e.g., a backend server, a database, a container), provide a complete, runnable setup script (Python server, Docker Compose, shell script, etc.).
+
+2. **Exploit code / payload**: Write the actual exploit. This means real, complete, runnable code or commands, not descriptions of what code would do. Examples:
+   - A Python script that sends the malicious HTTP request
+   - A curl command with the exact payload headers and body
+   - A Java/Go/Node.js program that triggers the deserialization gadget
+   - A crafted input file (JSON, XML, YAML, protobuf) with the malicious payload
+   - A shell script that sets up the attack chain end-to-end
+
+3. **Step-by-step execution**: Numbered steps where each step is an exact command the user runs, followed by the **expected output** they should see. Annotate between steps to explain what just happened and why the next step works.
+
+4. **Verification of exploitation**: A clear, observable proof that the exploit succeeded. Examples: a file that was created/overwritten, a response body containing smuggled content, a reverse shell callback, a leaked secret in output, a privilege escalation observable in logs. The user must be able to look at something concrete and say "yes, this is exploited."
+
+5. **Real-world attack scenarios**: At least one realistic scenario showing how this vulnerability would be weaponized in production. Do not just describe impact abstractly. Walk through a concrete chain: attacker position → exploit trigger → what happens next → final impact. If the finding can be chained with common adjacent issues (CRLF injection, SSRF, config injection), describe the full chain with specifics.
 
 ---
 
@@ -281,7 +299,7 @@ The report must cover: summary, root cause analysis, exploit path with file/line
 2. **Load correct methodology.** Classification determines which reference files to load. Wrong methodology = wrong results.
 3. **Think like an attacker.** Every hypothesis starts from "what can an attacker control?" not "what functions look scary?"
 4. **Trace, don't grep.** Following data flow is mandatory. Pattern matching alone is insufficient.
-5. **No Building/Compiling/Running.** Never build, compile, or execute the project. Never run terminal commands against the codebase. Verify exploitability purely from reading the code. Provide detailed PoC steps for the user to manually verify.
+5. **No Building/Compiling/Running.** Never build, compile, or execute the project yourself. Never run terminal commands against the codebase. Verify exploitability purely from reading the code. But the PoC instructions you write must be real, runnable, exploit-grade code and commands that the user can execute to reproduce the vulnerability on first attempt. No theoretical steps, no pseudocode, no hand-waving.
 6. **Chain findings.** Individual low-severity issues may combine into critical chains.
 7. **Suppress noise.** Report ONLY 1 solid real exploitable High/Crit vulnerability that is bug bounty rewardable. Fewer high-confidence findings beat many low-confidence guesses.
 8. **Be honest about confidence.** Clearly distinguish between confirmed, likely, and speculative findings.
@@ -299,7 +317,7 @@ The final report must read like it was written by a human security researcher, n
 2. **No em dashes.** Never use the em dash character. Use commas, periods, colons, or parentheses instead.
 3. **No AI slop language.** Avoid filler phrases like "it's important to note", "it should be noted that", "this is particularly concerning", "leverage", "utilize", "facilitate". Write directly.
 4. **Be specific, not abstract.** Instead of "this could lead to unauthorized access", write "an unauthenticated attacker can read any user's session token by sending a GET request to /api/sessions/{userId}".
-5. **Practical PoC steps.** Write reproduction steps as exact commands the user can copy and paste. Include expected output so they know it worked.
+5. **Exploit-grade PoC steps.** Write reproduction steps as real, runnable exploit code and commands the user can copy-paste and execute. Include complete setup scripts (Python servers, Docker Compose files, build commands), actual exploit payloads, and expected output at every step. The PoC section of the report should read like a penetration test deliverable, not a theoretical walkthrough. If the exploit requires a malicious server, write the server. If it requires a crafted request, write the curl command with exact headers and body. If it requires a compiled program, write the full source with build instructions.
 6. **Use code blocks for code only.** Do not wrap prose explanations, prerequisite lists, or impact descriptions in code blocks. Code blocks are for actual code, commands, payloads, and diffs.
 7. **Remediation as a diff.** When a code fix is clear, provide it as a unified diff. Add a short prose explanation of what the fix does and why.
 8. **Explain like a colleague.** The tone should be direct and technical, like explaining a bug to a senior engineer over a call. Not formal, not casual, just clear.

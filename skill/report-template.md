@@ -32,30 +32,94 @@
 
 ## Proof of Concept
 
-[Provide the PoC code, crafted input, or configuration needed to trigger the vulnerability. Use appropriate code blocks.]
+This section must contain real, runnable exploit code. No pseudocode. No theoretical walkthroughs. The reader must be able to copy-paste every command and script, execute them in order, and see the vulnerability trigger on the first attempt.
+
+### Environment Setup
+
+[Provide exact commands to get the vulnerable target running. Include clone, build, and run commands. If the exploit requires auxiliary infrastructure (a malicious server, a database, a container), provide the complete, runnable setup code here.]
+
+**Building the target:**
+```bash
+[Exact clone + build commands, e.g.:]
+[git clone https://github.com/org/repo.git && cd repo]
+[./gradlew build -x test  OR  mvn package -DskipTests  OR  npm install && npm run build]
+```
+
+**Setting up auxiliary infrastructure (if needed):**
+[If the exploit requires a malicious server, a mock service, a crafted config file, or similar, provide the COMPLETE runnable code. Example: a Python HTTP server that sends a malicious response, a Docker Compose file that spins up the required services, a shell script that creates the attack environment.]
+
+```python
+# malicious_server.py  (or whatever is needed)
+[Complete, runnable script — not a skeleton or pseudocode]
+```
+
+### Exploit Payload / Code
+
+[Provide the actual exploit. This is the malicious input, crafted request, exploit script, or attack program that triggers the vulnerability. It must be complete and runnable.]
 
 ```
-[PoC code or payload here]
+[The actual exploit code, payload, crafted input file, or attack script]
 ```
 
 ### Steps to Reproduce
 
-[Write practical, copy-paste-ready steps. Each step should be a clear instruction with the exact command or action needed. Include expected output where helpful.]
+[Numbered steps. Each step is an exact command or action. After each command, show the expected output and annotate what just happened and why the next step works.]
 
-1. [Setup step with exact command]
-2. [Next step with exact command]
-3. [Trigger step]
-4. [Verify exploitation succeeded]
+**Step 1: [Setup action]**
+[Brief explanation of what this step does]
+```bash
+[Exact command]
+```
+Expected output:
+```
+[What the user should see]
+```
 
-[After the steps, write a short paragraph explaining what the user should observe and why it confirms the vulnerability.]
+**Step 2: [Trigger action]**
+[Brief explanation, including what is happening internally at this point in the code path]
+```bash
+[Exact command]
+```
+Expected output:
+```
+[What the user should see]
+```
+
+**Step 3: [Verify exploitation]**
+[Explain what observable proof confirms the exploit succeeded]
+```bash
+[Exact verification command]
+```
+Expected output:
+```
+[The concrete evidence: overwritten file contents, leaked secret, smuggled response, privilege escalation, etc.]
+```
+
+[After the steps, write a short paragraph explaining what the user observed and why it confirms the vulnerability. Reference the code path from the Root Cause Analysis to connect the dots.]
+
+---
+
+## Real-World Attack Scenarios
+
+[Do not just describe impact abstractly. Write at least one concrete, realistic attack scenario showing how this would be weaponized in production. Walk through the full chain: attacker position, exploit trigger, what happens next, final impact.]
+
+### Scenario A: [Descriptive name]
+
+[Walk through a realistic production attack chain in numbered steps. If the vulnerability can be chained with common adjacent issues (CRLF injection, SSRF, config injection, supply chain compromise), describe the full chain with specifics. Include the attacker's starting position and capabilities.]
+
+1. [Attacker does X]
+2. [This causes Y in the vulnerable component]
+3. [Which results in Z impact to the victim]
+
+### Scenario B: [Descriptive name] (if applicable)
+
+[Second realistic scenario, different attacker position or chain]
 
 ---
 
 ## Impact
 
-[Write 1-2 paragraphs in natural prose describing the real-world impact. Describe concrete attack scenarios, not abstract CIA triad ratings. Think about how a real attacker would use this and what damage they could cause.]
-
-[If there are multiple impact scenarios (e.g., chaining with other bugs, different attacker positions), describe each as its own paragraph with a clear scenario label.]
+[Write 1-2 paragraphs in natural prose describing the real-world impact based on the scenarios above. Describe concrete damage, not abstract CIA triad ratings.]
 
 **Impact Summary:**
 - [One-line impact 1]
@@ -81,7 +145,9 @@
 - [ ] Full code path traced from attacker input to vulnerable sink
 - [ ] No hidden mitigations found that would block exploitation
 - [ ] Preconditions verified as realistic in default/standard deployment
-- [ ] PoC steps provided for manual reproduction
+- [ ] PoC is real, runnable exploit code (not theoretical steps)
+- [ ] Expected output documented at each step
+- [ ] At least one real-world attack scenario with concrete chain
 - [ ] Finding meets bug bounty rewardable bar (High/Critical)
 
 ---
