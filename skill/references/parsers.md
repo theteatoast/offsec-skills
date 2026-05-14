@@ -2,6 +2,10 @@
 
 > Methodology for auditing parsers, codec implementations, and protocol handlers.
 
+
+> **CRITICAL MANDATE: ZERO AI SLOP**
+> Do not report generic SAST findings, theoretical missing checks, or low-impact issues (e.g., ReDoS without a trigger path, missing headers, theoretical CSRF). Only use this methodology to hunt for **1 solid, unconditionally exploitable, bug-bounty rewardable High/Critical vulnerability**.
+
 ---
 
 ## Target Profile
@@ -23,7 +27,6 @@ Parsers operate at the boundary between untrusted input and trusted internal sta
 - Direct code execution (memory corruption in native parsers)
 - State confusion (logic bugs in managed-language parsers)
 - Denial of service (algorithmic complexity, infinite loops)
-- Information disclosure (OOB reads, error messages)
 
 ---
 
@@ -102,7 +105,6 @@ The most common source of parser vulnerabilities:
 
 ### Protocol Parsers (HTTP, DNS, TLS)
 
-- Header parsing: CRLF injection, header size limits, continuation handling
 - Content-Length vs Transfer-Encoding conflicts (request smuggling)
 - DNS label compression pointer loops
 - TLS extension parsing: length validation, unknown extension handling

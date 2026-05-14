@@ -2,6 +2,10 @@
 
 > Methodology for auditing web applications, APIs, enterprise middleware, and backend services.
 
+
+> **CRITICAL MANDATE: ZERO AI SLOP**
+> Do not report generic SAST findings, theoretical missing checks, or low-impact issues (e.g., ReDoS without a trigger path, missing headers, theoretical CSRF). Only use this methodology to hunt for **1 solid, unconditionally exploitable, bug-bounty rewardable High/Critical vulnerability**.
+
 ---
 
 ## Target Profile
@@ -59,7 +63,6 @@ Check: Is ownership/permission verified between authentication and data retrieva
 - LDAP injection
 - Template injection (SSTI in Jinja2, FreeMarker, Thymeleaf, Twig, ERB)
 - Expression language injection (SpEL, OGNL, MVEL)
-- Header injection (CRLF, host header poisoning)
 - Log injection / log forging
 
 **Trace pattern:**
@@ -113,16 +116,6 @@ Check: Is the URL validated? Can validation be bypassed (DNS rebinding, redirect
 - Rate limiting bypass
 - Abuse of legitimate features for unintended purposes
 
-### 8. Information Disclosure
-
-**Hunt for:**
-- Stack traces in error responses
-- Debug endpoints exposed in production
-- API endpoints returning excessive data (GraphQL introspection, verbose errors)
-- Source code exposure via misconfigured static file serving
-- Internal paths, versions, or infrastructure details in responses
-- Timing-based information leakage (user enumeration)
-
 ---
 
 ## Framework-Specific Heuristics
@@ -140,7 +133,6 @@ Check: Is the URL validated? Can validation be bypassed (DNS rebinding, redirect
 
 - ORM bypass via `extra()`, `raw()`, or `RawSQL`
 - Template injection if user input reaches template rendering
-- DEBUG=True in production (information disclosure)
 - Missing `@login_required` or permission decorators
 - Unsafe `JsonResponse` with user-controlled callbacks
 - CSRF token bypass via subdomain
@@ -207,6 +199,5 @@ See `references/dotnet.md` for detailed coverage.
 ## API-Specific Checks
 
 - **GraphQL:** Introspection enabled, nested query DoS, missing field-level authorization, batch query abuse
-- **REST:** Missing HTTP method restrictions, parameter pollution, JSON/XML content-type switching
 - **gRPC:** Missing interceptor auth, reflection enabled, message size limits
 - **WebSocket:** Missing origin validation, message injection, auth token in URL

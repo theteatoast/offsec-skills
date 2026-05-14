@@ -2,6 +2,10 @@
 
 > Methodology for auditing reverse proxies, API gateways, load balancers, and ingress controllers.
 
+
+> **CRITICAL MANDATE: ZERO AI SLOP**
+> Do not report generic SAST findings, theoretical missing checks, or low-impact issues (e.g., ReDoS without a trigger path, missing headers, theoretical CSRF). Only use this methodology to hunt for **1 solid, unconditionally exploitable, bug-bounty rewardable High/Critical vulnerability**.
+
 ---
 
 ## Target Profile
@@ -46,8 +50,6 @@ Or: Proxy doesn't normalize, backend does → bypass proxy ACLs
 
 ### 3. Header Injection / Manipulation
 
-- CRLF injection in headers (response splitting)
-- Host header poisoning (cache poisoning, SSRF)
 - X-Forwarded-For / X-Real-IP spoofing
 - Internal headers trusted without validation (X-Internal, X-Admin)
 - Hop-by-hop header abuse (Connection header stripping)

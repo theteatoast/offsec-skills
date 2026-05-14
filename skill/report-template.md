@@ -1,197 +1,91 @@
-# Vulnerability Report Template
+# Vulnerability Report
 
 ---
 
 ## Report Header
 
-```
-Target Repository: [name / URL]
-Classification:    [Systems/Kernel | Browser/Sandbox | Native | Distributed | ...]
-Audit Date:        [YYYY-MM-DD]
-Researcher:        [agent identifier]
-Scope:             [full repo | specific component | specific commit range]
-Methodology:       [loaded reference files]
-```
+**Target Repository:** [name / URL]
+**Classification:** [Systems/Kernel | Browser/Sandbox | Native | Distributed | Proxy/Gateway | Web App | Java | .NET | CLI | PowerShell | CI/CD | Container | Cloud | Parsers | Serialization | Sandbox]
+**Audit Date:** [YYYY-MM-DD]
+**Scope:** [full repo | specific component | specific commit range]
+**Methodology:** [list of loaded reference files]
 
 ---
 
-## Executive Summary
+## Summary
 
-[2-3 sentence overview of the engagement, target characterization, and most significant findings.]
-
----
-
-## Target Fingerprint
-
-| Attribute | Value |
-|---|---|
-| Primary Language(s) | |
-| Framework / Runtime | |
-| Architecture | |
-| Build System | |
-| Privilege Model | |
-| Deployment Model | |
-| Process Model | |
-| External Interfaces | |
-| Classification(s) | |
+[Write 2-4 sentences in natural prose explaining what the target does, what you found, and why it matters. This should read like the opening paragraph of a bug bounty report, not a list of bullet points. Be specific about the vulnerability class and its real-world impact.]
 
 ---
 
-## Attack Surface Summary
+## Root Cause Analysis
 
-[Enumeration of mapped attack surfaces and trust boundaries.]
+[Explain the root cause in flowing natural language. Describe what the code does, where the assumption breaks, and how the flaw manifests. Use an ASCII diagram if it helps illustrate the architecture or data flow, but keep the surrounding explanation in prose.]
 
----
+[Then walk through the exploit path as a numbered list. Each step should reference exact file paths and line numbers. Write each step as a complete sentence that a human can follow.]
 
-## Findings
-
----
-
-### Finding [N]: [Title]
-
-**Severity:** Critical / High / Medium / Low
-**Confidence:** Confirmed / High / Medium / Low
-**CVSS (if applicable):** [score]
-**CWE:** [CWE-ID]
-
-#### Target Classification
-
-[Which category this finding falls under — kernel, distributed, web, native, etc.]
-
-#### Vulnerable Component
-
-```
-Component: [module / service / subsystem]
-File(s):   [exact file paths]
-Line(s):   [exact line numbers or ranges]
-Function:  [function / method name]
-```
-
-#### Root Cause
-
-[Technical description of the underlying flaw. What assumption was violated? What invariant was broken?]
-
-#### Exploit Prerequisites
-
-```
-├── Attacker position:  [network / local / authenticated / unauthenticated]
-├── Required access:    [what the attacker needs before exploiting]
-├── Target state:       [any required target configuration or state]
-├── Timing constraints: [race conditions, ordering requirements]
-└── Other conditions:   [any additional requirements]
-```
-
-#### Exploit Path
-
-```
-[Step-by-step trace from attacker input to exploitable behavior]
-
-1. Attacker controls [input] via [vector]
-2. Input reaches [function/component] at [file:line]
-3. [Describe processing / transformation]
-4. Input passes through [validation/lack thereof] at [file:line]
-5. Reaches vulnerable operation [operation] at [file:line]
-6. Results in [exploitable behavior]
-```
-
-#### Data Flow Trace
-
-```
-Source:  [where attacker-controlled data enters]
-   ↓
-   [transformation 1 at file:line]
-   ↓
-   [transformation 2 at file:line]
-   ↓
-Sink:   [where the vulnerability manifests]
-```
-
-#### Proof of Concept
-
-```
-[Language-appropriate PoC code, crafted input, curl command, test harness, etc.]
-```
-
-**Steps to reproduce:**
-
-1. [Step 1]
-2. [Step 2]
-3. [Step 3]
-
-**Expected result:** [What happens when the exploit succeeds]
-**Observed result:** [What was actually observed, if dynamically validated]
-
-#### Impact
-
-```
-├── Confidentiality: [impact description]
-├── Integrity:       [impact description]
-├── Availability:    [impact description]
-└── Scope:           [blast radius — single user, tenant, system, cluster, etc.]
-```
-
-[Narrative description of real-world impact. What can an attacker actually achieve?]
-
-#### Exploit Chain Potential
-
-[Can this finding be chained with others? If so, describe the chain and the amplified impact.]
-
-#### Remediation
-
-**Recommended fix:**
-
-```
-[Code-level fix or architectural recommendation]
-```
-
-**Short-term mitigation:**
-
-[Immediate steps to reduce risk before a full fix is deployed.]
-
-**Long-term recommendation:**
-
-[Architectural or design changes to prevent this class of vulnerability.]
-
-#### Assumptions & Limitations
-
-- [Any assumptions made during analysis]
-- [Limitations of the analysis — e.g., not dynamically validated, specific config assumed]
-- [Areas that warrant further investigation]
-
-#### Validation Status
-
-- [ ] Static analysis only
-- [ ] Dynamically validated
-- [ ] PoC executed successfully
-- [ ] Exploit chain demonstrated
+1. [First thing that happens, with file:line reference]
+2. [Next step in the chain, with file:line reference]
+3. [Continue until the vulnerability manifests]
 
 ---
 
-## Findings Summary Table
+## Proof of Concept
 
-| # | Title | Severity | Confidence | Component | Validated |
-|---|---|---|---|---|---|
-| 1 | | | | | |
-| 2 | | | | | |
+[Provide the PoC code, crafted input, or configuration needed to trigger the vulnerability. Use appropriate code blocks.]
 
----
+```
+[PoC code or payload here]
+```
 
-## Discarded Hypotheses
+### Steps to Reproduce
 
-[Document hypotheses that were investigated but rejected, with reasoning. This demonstrates thoroughness and prevents future researchers from duplicating effort.]
+[Write practical, copy-paste-ready steps. Each step should be a clear instruction with the exact command or action needed. Include expected output where helpful.]
 
-| Hypothesis | Reason for Rejection |
-|---|---|
-| | |
+1. [Setup step with exact command]
+2. [Next step with exact command]
+3. [Trigger step]
+4. [Verify exploitation succeeded]
 
----
-
-## Scope Limitations
-
-[Document any areas of the codebase that were not fully analyzed, and why.]
+[After the steps, write a short paragraph explaining what the user should observe and why it confirms the vulnerability.]
 
 ---
 
-## Methodology Notes
+## Impact
 
-[Document which reference modules were loaded, any deviations from standard methodology, and observations about the target that may inform future audits.]
+[Write 1-2 paragraphs in natural prose describing the real-world impact. Describe concrete attack scenarios, not abstract CIA triad ratings. Think about how a real attacker would use this and what damage they could cause.]
+
+[If there are multiple impact scenarios (e.g., chaining with other bugs, different attacker positions), describe each as its own paragraph with a clear scenario label.]
+
+**Impact Summary:**
+- [One-line impact 1]
+- [One-line impact 2]
+- [One-line impact 3]
+
+---
+
+## Remediation
+
+[Describe the recommended fix in natural language. If a code-level patch is clear, provide it as a diff.]
+
+```diff
+[Patch diff here]
+```
+
+[If there are short-term mitigations or long-term architectural recommendations, describe them in prose below the diff.]
+
+---
+
+## Validation Checklist
+
+- [ ] Full code path traced from attacker input to vulnerable sink
+- [ ] No hidden mitigations found that would block exploitation
+- [ ] Preconditions verified as realistic in default/standard deployment
+- [ ] PoC steps provided for manual reproduction
+- [ ] Finding meets bug bounty rewardable bar (High/Critical)
+
+---
+
+## Limitations
+
+[Document any assumptions made during analysis, areas not fully covered, and anything that warrants further investigation. Write in plain sentences.]

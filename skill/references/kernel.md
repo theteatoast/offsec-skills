@@ -2,6 +2,10 @@
 
 > Methodology for auditing OS kernels, drivers, kernel modules, and hypervisors.
 
+
+> **CRITICAL MANDATE: ZERO AI SLOP**
+> Do not report generic SAST findings, theoretical missing checks, or low-impact issues (e.g., ReDoS without a trigger path, missing headers, theoretical CSRF). Only use this methodology to hunt for **1 solid, unconditionally exploitable, bug-bounty rewardable High/Critical vulnerability**.
+
 ---
 
 ## Target Profile
@@ -48,12 +52,6 @@ Attacker modifies *uptr between fetches → bypasses validation
 - Capability check bypass, namespace boundary violations
 - Credential manipulation (struct cred), setuid logic errors
 - Permission check vs actual operation inconsistency
-
-### 5. Information Disclosure
-
-- Uninitialized stack/heap leaked to userspace via copy_to_user
-- Kernel pointer leaks via /proc, /sys, error messages
-- Missing memset/memzero_explicit before copy_to_user
 
 ---
 

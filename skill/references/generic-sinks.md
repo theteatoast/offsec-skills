@@ -3,6 +3,10 @@
 > Cross-cutting dangerous operations that apply across all target categories.
 > These are starting points for deeper analysis — never report a sink match alone.
 
+
+> **CRITICAL MANDATE: ZERO AI SLOP**
+> Do not report generic SAST findings, theoretical missing checks, or low-impact issues (e.g., ReDoS without a trigger path, missing headers, theoretical CSRF). Only use this methodology to hunt for **1 solid, unconditionally exploitable, bug-bounty rewardable High/Critical vulnerability**.
+
 ---
 
 ## Principle
@@ -135,7 +139,6 @@ Also: NoSQL injection (`$where`, `$gt`, `$regex` in MongoDB), LDAP injection, XP
 - Missing or predictable IV/nonce
 - Key derivation without proper KDF (PBKDF2, bcrypt, scrypt, argon2)
 - Custom cryptographic implementations
-- Timing-vulnerable comparisons (`==` instead of constant-time compare)
 
 ---
 
@@ -172,7 +175,6 @@ Also: NoSQL injection (`$where`, `$gt`, `$regex` in MongoDB), LDAP injection, XP
 
 - Raw socket operations with attacker-influenced data
 - DNS rebinding vulnerable patterns
-- HTTP header injection (CRLF injection)
 - Request smuggling (content-length / transfer-encoding conflicts)
 - WebSocket message handling without origin validation
 - Protocol downgrade opportunities
@@ -186,7 +188,6 @@ Also: NoSQL injection (`$where`, `$gt`, `$regex` in MongoDB), LDAP injection, XP
 - `.env` file exposure
 - Debug mode enabled in production
 - Default credentials
-- Overly permissive CORS policies
 
 ---
 

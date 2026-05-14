@@ -1,8 +1,6 @@
 # Ignore everything except what npm needs
 .git
 .gitignore
-goal.md
-exploit-research/
 node_modules/
 *.log
 .claude/

@@ -2,6 +2,10 @@
 
 > Methodology for auditing Java/JVM applications, Spring, enterprise middleware, and Java-based infrastructure.
 
+
+> **CRITICAL MANDATE: ZERO AI SLOP**
+> Do not report generic SAST findings, theoretical missing checks, or low-impact issues (e.g., ReDoS without a trigger path, missing headers, theoretical CSRF). Only use this methodology to hunt for **1 solid, unconditionally exploitable, bug-bounty rewardable High/Critical vulnerability**.
+
 ---
 
 ## Target Profile
@@ -111,7 +115,6 @@ Any of these with user-controlled input → RCE.
 - Default servlet serving sensitive files (.xml, .properties, .class)
 - Path normalization between servlet container and application
 - Session management: predictable session IDs, session fixation
-- Error page information disclosure
 - JSP compilation with user-controlled content
 
 ---

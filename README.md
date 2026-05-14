@@ -31,7 +31,7 @@ The skill will:
 4. **Map attack surfaces** — entry points, trust boundaries, external interfaces
 5. **Generate exploit hypotheses** — ranked by `impact × exploitability × confidence`
 6. **Trace code paths** — from attacker input to exploitable behavior (not grep)
-7. **Validate** — build, run PoCs, test exploit paths when possible
+7. **Validate** — verify exploitability through deep code tracing, generate detailed PoC steps
 8. **Synthesize chains** — combine findings into realistic multi-step exploits
 9. **Suppress noise** — reject unreachable, theoretical, or unexploitable issues
 10. **Report** — structured findings with exact files, root cause, PoC, and remediation

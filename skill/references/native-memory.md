@@ -2,6 +2,10 @@
 
 > Methodology for auditing C/C++ and other memory-unsafe targets.
 
+
+> **CRITICAL MANDATE: ZERO AI SLOP**
+> Do not report generic SAST findings, theoretical missing checks, or low-impact issues (e.g., ReDoS without a trigger path, missing headers, theoretical CSRF). Only use this methodology to hunt for **1 solid, unconditionally exploitable, bug-bounty rewardable High/Critical vulnerability**.
+
 ---
 
 ## Target Profile
@@ -24,7 +28,6 @@
 - Heap buffer overflow: writing past allocated buffer on heap
 - Heap underflow: writing before allocated buffer start
 - Heap metadata corruption via overflow into adjacent chunk headers
-- Uninitialized heap memory read (information disclosure)
 
 **Audit pattern:**
 ```
@@ -80,7 +83,6 @@ If negative: massive positive value → OOB access
 - Off-by-one in loop termination
 - Missing length validation before array/buffer access
 - Negative index exploitation
-- OOB read (information disclosure) vs. OOB write (code execution)
 
 ### 5. Type Confusion
 
@@ -176,7 +178,6 @@ For each vulnerability found, assess what primitives it provides:
 
 | Primitive | Enables |
 |---|---|
-| Arbitrary read | Information disclosure, ASLR bypass, canary leak |
 | Arbitrary write | Code execution, control flow hijack |
 | Controlled allocation | Heap feng shui, object overlap |
 | Controlled free | UAF setup, tcache/fastbin manipulation |
